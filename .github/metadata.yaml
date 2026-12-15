@@ -1,0 +1,2 @@
+description: Use this package when a relying party shows which passkey provider or authenticator holds a credential: the FIDO Alliance's Convenience Metadata Service 1.0 payload, with each AAGUID's friendly names, icons and provider logos.
+class: standard
