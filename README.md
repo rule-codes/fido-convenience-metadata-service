@@ -25,12 +25,15 @@ Class: standard.
 
 ### FIDO_Convenience_Metadata_Service
 
-- `FIDO.ConvenienceMetadataService` (enum)
-- `FIDO.ConvenienceMetadataService.Appearance` (enum)
-- `FIDO.ConvenienceMetadataService.Details` (struct)
-- `FIDO.ConvenienceMetadataService.Error` (enum)
-- `FIDO.ConvenienceMetadataService.Payload` (struct)
-- `FIDO.ConvenienceMetadataService.Serial` (struct)
+- `FIDO.Convenience` (enum)
+- `FIDO.Convenience.Metadata` (enum)
+- `FIDO.Convenience.Metadata.Service` (enum)
+- `FIDO.Convenience.Metadata.Service.Appearance` (enum)
+- `FIDO.Convenience.Metadata.Service.Details` (struct)
+- `FIDO.Convenience.Metadata.Service.Details.Image` (struct)
+- `FIDO.Convenience.Metadata.Service.Error` (enum)
+- `FIDO.Convenience.Metadata.Service.Payload` (struct)
+- `FIDO.Convenience.Metadata.Service.Serial` (struct)
 
 ## Laws
 

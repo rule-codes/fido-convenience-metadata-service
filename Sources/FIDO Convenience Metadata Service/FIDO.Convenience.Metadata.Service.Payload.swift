@@ -1,7 +1,7 @@
 internal import Byte
 public import FIDO
 
-extension FIDO.ConvenienceMetadataService {
+extension FIDO.Convenience.Metadata.Service {
     public struct Payload: Hashable, Sendable {
         public let serial: Serial
         public let entries: [IETF.RFC.`4122`.UUID: Details]
@@ -13,8 +13,8 @@ extension FIDO.ConvenienceMetadataService {
     }
 }
 
-extension FIDO.ConvenienceMetadataService.Payload {
-    public func details(for aaguid: IETF.RFC.`4122`.UUID) -> FIDO.ConvenienceMetadataService.Details? {
+extension FIDO.Convenience.Metadata.Service.Payload {
+    public func details(for aaguid: IETF.RFC.`4122`.UUID) -> FIDO.Convenience.Metadata.Service.Details? {
         Self.isZero(aaguid) ? nil : entries[aaguid]
     }
 
@@ -23,7 +23,7 @@ extension FIDO.ConvenienceMetadataService.Payload {
         return [b.0, b.1, b.2, b.3, b.4, b.5, b.6, b.7, b.8, b.9, b.10, b.11, b.12, b.13, b.14, b.15].allSatisfy { $0 == 0 }
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(FIDO.ConvenienceMetadataService.Error) {
+    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(FIDO.Convenience.Metadata.Service.Error) {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
             value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
@@ -33,7 +33,7 @@ extension FIDO.ConvenienceMetadataService.Payload {
         guard let object = value.object else { throw .notAnObject }
         guard let no = object["no"] else { throw .missingMember("no") }
         guard let signed = no.number?.int64, let number = UInt64(exactly: signed) else { throw .invalidMember("no", reason: "must be a whole number") }
-        var entries: [IETF.RFC.`4122`.UUID: FIDO.ConvenienceMetadataService.Details] = [:]
+        var entries: [IETF.RFC.`4122`.UUID: FIDO.Convenience.Metadata.Service.Details] = [:]
         for (key, member) in object where key != "no" {
             let aaguid: IETF.RFC.`4122`.UUID
             do throws(IETF.RFC.`4122`.UUID.Error) {
@@ -50,7 +50,7 @@ extension FIDO.ConvenienceMetadataService.Payload {
     static func details(
         _ object: IETF.RFC.`8259`.Object,
         _ key: String
-    ) throws(FIDO.ConvenienceMetadataService.Error) -> FIDO.ConvenienceMetadataService.Details {
+    ) throws(FIDO.Convenience.Metadata.Service.Error) -> FIDO.Convenience.Metadata.Service.Details {
         guard let friendly = object["friendlyNames"]?.object else { throw .missingMember("\(key).friendlyNames") }
         var names: [IETF.RFC.`5646`.Tag: String] = [:]
         for (language, value) in friendly {
@@ -61,12 +61,16 @@ extension FIDO.ConvenienceMetadataService.Payload {
                 throw .invalidMember("\(key).friendlyNames", reason: "\(language) is not a language tag")
             }
         }
-        return try FIDO.ConvenienceMetadataService.Details(
+        return try FIDO.Convenience.Metadata.Service.Details(
             names: names,
-            icon: uri(object, "icon", key),
-            iconDark: uri(object, "iconDark", key),
-            providerLogoLight: uri(object, "providerLogoLight", key),
-            providerLogoDark: uri(object, "providerLogoDark", key)
+            icon: FIDO.Convenience.Metadata.Service.Details.Image(
+                light: uri(object, "icon", key),
+                dark: uri(object, "iconDark", key)
+            ),
+            provider: FIDO.Convenience.Metadata.Service.Details.Image(
+                light: uri(object, "providerLogoLight", key),
+                dark: uri(object, "providerLogoDark", key)
+            )
         )
     }
 
@@ -74,7 +78,7 @@ extension FIDO.ConvenienceMetadataService.Payload {
         _ object: IETF.RFC.`8259`.Object,
         _ name: String,
         _ key: String
-    ) throws(FIDO.ConvenienceMetadataService.Error) -> IETF.RFC.`3986`.URI? {
+    ) throws(FIDO.Convenience.Metadata.Service.Error) -> IETF.RFC.`3986`.URI? {
         guard let value = object[name], !value.isNull else { return nil }
         guard let text = value.string else { throw .invalidMember("\(key).\(name)", reason: "must be a data: URL") }
         do throws(IETF.RFC.`3986`.Error) {

@@ -1,6 +1,6 @@
 public import FIDO
 
-extension FIDO.ConvenienceMetadataService {
+extension FIDO.Convenience.Metadata.Service {
     public struct Serial: Hashable, Sendable {
         public let number: UInt64
 
@@ -10,12 +10,12 @@ extension FIDO.ConvenienceMetadataService {
     }
 }
 
-extension FIDO.ConvenienceMetadataService.Serial: Comparable {
+extension FIDO.Convenience.Metadata.Service.Serial: Comparable {
     public static func < (lhs: Self, rhs: Self) -> Bool {
         lhs.number < rhs.number
     }
 }
 
-extension FIDO.ConvenienceMetadataService.Serial {
+extension FIDO.Convenience.Metadata.Service.Serial {
     public var successor: Self { Self(number + 1) }
 }
