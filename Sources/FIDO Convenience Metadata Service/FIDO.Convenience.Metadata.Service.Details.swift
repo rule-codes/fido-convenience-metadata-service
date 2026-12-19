@@ -22,13 +22,13 @@ extension FIDO.Convenience.Metadata.Service {
 }
 
 extension FIDO.Convenience.Metadata.Service.Details {
-    static var english: IETF.RFC.`5646`.Tag {
+    static let english: IETF.RFC.`5646`.Tag = {
         do throws(IETF.RFC.`5646`.Error) {
             return try IETF.RFC.`5646`.Tag("en-US")
         } catch {
             preconditionFailure("en-US is a language tag: \(error)")
         }
-    }
+    }()
 
     public var name: String {
         names[Self.english] ?? ""
