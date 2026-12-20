@@ -1,6 +1,6 @@
 public import FIDO
 
-extension FIDO.Convenience.Metadata.Service.Details {
+extension FIDO.ConvenienceMetadataService.Details {
     public struct Image: Hashable, Sendable {
         public let light: IETF.RFC.`3986`.URI?
         public let dark: IETF.RFC.`3986`.URI?

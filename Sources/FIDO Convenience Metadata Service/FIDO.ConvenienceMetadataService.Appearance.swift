@@ -1,6 +1,6 @@
 public import FIDO
 
-extension FIDO.Convenience.Metadata.Service {
+extension FIDO.ConvenienceMetadataService {
     @frozen public enum Appearance: Hashable, Sendable, CaseIterable {
         case light
         case dark

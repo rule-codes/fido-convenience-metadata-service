@@ -1,6 +1,6 @@
 public import FIDO
 
-extension FIDO.Convenience.Metadata.Service {
+extension FIDO.ConvenienceMetadataService {
     public struct Details: Hashable, Sendable {
         public let names: [IETF.RFC.`5646`.Tag: String]
         public let icon: Image
@@ -10,7 +10,7 @@ extension FIDO.Convenience.Metadata.Service {
             names: [IETF.RFC.`5646`.Tag: String],
             icon: Image = Image(),
             provider: Image = Image()
-        ) throws(FIDO.Convenience.Metadata.Service.Error) {
+        ) throws(FIDO.ConvenienceMetadataService.Error) {
             guard names[Self.english] != nil else {
                 throw .missingMember("friendlyNames.en-US")
             }
@@ -21,7 +21,7 @@ extension FIDO.Convenience.Metadata.Service {
     }
 }
 
-extension FIDO.Convenience.Metadata.Service.Details {
+extension FIDO.ConvenienceMetadataService.Details {
     static let english: IETF.RFC.`5646`.Tag = {
         do throws(IETF.RFC.`5646`.Error) {
             return try IETF.RFC.`5646`.Tag("en-US")
@@ -38,7 +38,7 @@ extension FIDO.Convenience.Metadata.Service.Details {
         names[language] ?? name
     }
 
-    public func image(for appearance: FIDO.Convenience.Metadata.Service.Appearance) -> IETF.RFC.`3986`.URI? {
+    public func image(for appearance: FIDO.ConvenienceMetadataService.Appearance) -> IETF.RFC.`3986`.URI? {
         switch appearance {
         case .light: icon.light ?? provider.light
         case .dark: icon.dark ?? icon.light ?? provider.dark ?? provider.light
