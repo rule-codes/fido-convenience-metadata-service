@@ -37,6 +37,7 @@ extension `FIDO.ConvenienceMetadataService Tests` {
         #expect(key.image(for: .light)?.value == "data:image/png;base64,iVBORw0K")
         #expect(key.image(for: .dark)?.value == "data:image/png;base64,iVBORw0K")
         let manager = try #require(payload.details(for: try Self.uuid("ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4")))
+        #expect(manager.image(for: .light)?.value == "data:image/svg+xml;base64,PHN2Zy8+")
         #expect(manager.image(for: .dark)?.value == "data:image/svg+xml;base64,PHN2Zy8+")
     }
 
@@ -47,6 +48,13 @@ extension `FIDO.ConvenienceMetadataService Tests` {
                 decoding: Array(#"{"no":1,"ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4":{"friendlyNames":{"de-AT":"Schlüssel"}}}"#.utf8)
             )
         }
+    }
+
+    @Test
+    func `3.1.3 a later serial is greater`() {
+        let serial = FIDO.ConvenienceMetadataService.Serial(85)
+        #expect(serial < serial.successor)
+        #expect(!(serial.successor < serial))
     }
 
     @Test

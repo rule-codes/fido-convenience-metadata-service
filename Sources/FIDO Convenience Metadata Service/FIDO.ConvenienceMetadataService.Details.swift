@@ -3,6 +3,7 @@ public import FIDO
 extension FIDO.ConvenienceMetadataService {
     public struct Details: Hashable, Sendable {
         public let names: [IETF.RFC.`5646`.Tag: String]
+        public let name: String
         public let icon: Image
         public let provider: Image
 
@@ -11,10 +12,11 @@ extension FIDO.ConvenienceMetadataService {
             icon: Image = Image(),
             provider: Image = Image()
         ) throws(FIDO.ConvenienceMetadataService.Error) {
-            guard names[Self.english] != nil else {
+            guard let name = names[Self.english] else {
                 throw .missingMember("friendlyNames.en-US")
             }
             self.names = names
+            self.name = name
             self.icon = icon
             self.provider = provider
         }
@@ -29,10 +31,6 @@ extension FIDO.ConvenienceMetadataService.Details {
             preconditionFailure("en-US is a language tag: \(error)")
         }
     }()
-
-    public var name: String {
-        names[Self.english] ?? ""
-    }
 
     public func name(in language: IETF.RFC.`5646`.Tag) -> String {
         names[language] ?? name
