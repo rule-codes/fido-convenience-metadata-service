@@ -18,7 +18,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/fido", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4122", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
     ],
@@ -29,7 +29,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "FIDO", package: "fido"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 4122", package: "ietf-rfc-4122"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]

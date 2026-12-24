@@ -4,9 +4,9 @@ public import FIDO
 extension FIDO.ConvenienceMetadataService {
     public struct Payload: Hashable, Sendable {
         public let serial: Serial
-        public let entries: [IETF.RFC.`4122`.UUID: Details]
+        public let entries: [IETF.RFC.`9562`.UUID: Details]
 
-        public init(serial: Serial, entries: [IETF.RFC.`4122`.UUID: Details]) {
+        public init(serial: Serial, entries: [IETF.RFC.`9562`.UUID: Details]) {
             self.serial = serial
             self.entries = entries
         }
@@ -14,11 +14,11 @@ extension FIDO.ConvenienceMetadataService {
 }
 
 extension FIDO.ConvenienceMetadataService.Payload {
-    public func details(for aaguid: IETF.RFC.`4122`.UUID) -> FIDO.ConvenienceMetadataService.Details? {
+    public func details(for aaguid: IETF.RFC.`9562`.UUID) -> FIDO.ConvenienceMetadataService.Details? {
         Self.isZero(aaguid) ? nil : entries[aaguid]
     }
 
-    static func isZero(_ aaguid: IETF.RFC.`4122`.UUID) -> Bool {
+    static func isZero(_ aaguid: IETF.RFC.`9562`.UUID) -> Bool {
         let b = aaguid.bytes
         return [b.0, b.1, b.2, b.3, b.4, b.5, b.6, b.7, b.8, b.9, b.10, b.11, b.12, b.13, b.14, b.15].allSatisfy { $0 == 0 }
     }
@@ -33,11 +33,11 @@ extension FIDO.ConvenienceMetadataService.Payload {
         guard let object = value.object else { throw .notAnObject }
         guard let no = object["no"] else { throw .missingMember("no") }
         guard let signed = no.number?.int64, let number = UInt64(exactly: signed) else { throw .invalidMember("no", reason: "must be a whole number") }
-        var entries: [IETF.RFC.`4122`.UUID: FIDO.ConvenienceMetadataService.Details] = [:]
+        var entries: [IETF.RFC.`9562`.UUID: FIDO.ConvenienceMetadataService.Details] = [:]
         for (key, member) in object where key != "no" {
-            let aaguid: IETF.RFC.`4122`.UUID
-            do throws(IETF.RFC.`4122`.UUID.Error) {
-                aaguid = try IETF.RFC.`4122`.UUID(key)
+            let aaguid: IETF.RFC.`9562`.UUID
+            do throws(IETF.RFC.`9562`.UUID.Error) {
+                aaguid = try IETF.RFC.`9562`.UUID(key)
             } catch {
                 throw .invalidMember(key, reason: "must be an AAGUID")
             }

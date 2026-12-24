@@ -7,8 +7,8 @@ struct `FIDO.ConvenienceMetadataService Tests` {
         {"no":85,"ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4":{"friendlyNames":{"en-US":"Google Password Manager"},"providerLogoLight":"data:image/svg+xml;base64,PHN2Zy8+"},"cb69481e-8ff7-4039-93ec-0a2729a154a8":{"friendlyNames":{"en-US":"YubiKey 5 Series with NFC","ja-Hani-JP":"YubiKey 5 シリーズ (NFC 搭載)"},"icon":"data:image/png;base64,iVBORw0K"}}
         """#
 
-    static func uuid(_ text: String) throws(IETF.RFC.`4122`.UUID.Error) -> IETF.RFC.`4122`.UUID {
-        try IETF.RFC.`4122`.UUID(text)
+    static func uuid(_ text: String) throws(IETF.RFC.`9562`.UUID.Error) -> IETF.RFC.`9562`.UUID {
+        try IETF.RFC.`9562`.UUID(text)
     }
 }
 
