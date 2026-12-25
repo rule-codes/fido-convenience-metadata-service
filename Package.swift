@@ -16,7 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/fido", branch: "main"),
+        .package(url: "https://github.com/rule-codes/fido-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
@@ -27,7 +27,7 @@ let package = Package(
             name: "FIDO Convenience Metadata Service",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "FIDO", package: "fido"),
+                .product(name: "FIDO", package: "fido-publications"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
