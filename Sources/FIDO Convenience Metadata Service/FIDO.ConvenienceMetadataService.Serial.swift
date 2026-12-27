@@ -17,5 +17,8 @@ extension FIDO.ConvenienceMetadataService.Serial: Comparable {
 }
 
 extension FIDO.ConvenienceMetadataService.Serial {
-    public var successor: Self { Self(number + 1) }
+    public var successor: Self? {
+        let (next, overflow) = number.addingReportingOverflow(1)
+        return overflow ? nil : Self(next)
+    }
 }

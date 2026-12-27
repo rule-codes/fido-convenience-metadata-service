@@ -1,4 +1,6 @@
 public import FIDO
+internal import ISO_3166_1
+internal import ISO_639
 
 extension FIDO.ConvenienceMetadataService {
     public struct Details: Hashable, Sendable {
@@ -24,13 +26,7 @@ extension FIDO.ConvenienceMetadataService {
 }
 
 extension FIDO.ConvenienceMetadataService.Details {
-    static let english: IETF.RFC.`5646`.Tag = {
-        do throws(IETF.RFC.`5646`.Error) {
-            return try IETF.RFC.`5646`.Tag("en-US")
-        } catch {
-            preconditionFailure("en-US is a language tag: \(error)")
-        }
-    }()
+    static let english = IETF.RFC.`5646`.Tag(language: .en, region: .us)
 
     public func name(in language: IETF.RFC.`5646`.Tag) -> String {
         names[language] ?? name

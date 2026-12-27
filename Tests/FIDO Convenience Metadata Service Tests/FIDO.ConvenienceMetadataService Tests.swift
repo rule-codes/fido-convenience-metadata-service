@@ -51,10 +51,18 @@ extension `FIDO.ConvenienceMetadataService Tests` {
     }
 
     @Test
-    func `3.1.3 a later serial is greater`() {
+    func `3.1.3 a later serial is greater`() throws {
         let serial = FIDO.ConvenienceMetadataService.Serial(85)
-        #expect(serial < serial.successor)
-        #expect(!(serial.successor < serial))
+        let later = try #require(serial.successor)
+        #expect(serial < later)
+        #expect(!(later < serial))
+        #expect(!(serial < serial))
+    }
+
+    @Test
+    func `the greatest serial has no successor`() {
+        #expect(FIDO.ConvenienceMetadataService.Serial(.max - 1).successor == .init(.max))
+        #expect(FIDO.ConvenienceMetadataService.Serial(.max).successor == nil)
     }
 
     @Test
@@ -72,5 +80,80 @@ extension `FIDO.ConvenienceMetadataService Tests` {
             entries: [zero: try .init(names: [try IETF.RFC.`5646`.Tag("en-US"): "Nobody"])]
         )
         #expect(payload.details(for: zero) == nil)
+    }
+
+    @Test
+    func `3.1.2 the dark icon is shown on a dark background`() throws {
+        let light = try IETF.RFC.`3986`.URI("data:image/png;base64,AA==")
+        let dark = try IETF.RFC.`3986`.URI("data:image/png;base64,AQ==")
+        let english = try IETF.RFC.`5646`.Tag("en-US")
+        let icons = try FIDO.ConvenienceMetadataService.Details(names: [english: "Key"], icon: .init(light: light, dark: dark))
+        #expect(icons.image(for: .light) == light)
+        #expect(icons.image(for: .dark) == dark)
+        let logos = try FIDO.ConvenienceMetadataService.Details(names: [english: "Key"], provider: .init(light: light, dark: dark))
+        #expect(logos.image(for: .light) == light)
+        #expect(logos.image(for: .dark) == dark)
+        let bare = try FIDO.ConvenienceMetadataService.Details(names: [english: "Key"])
+        #expect(bare.image(for: .light) == nil)
+        #expect(bare.image(for: .dark) == nil)
+    }
+
+    @Test
+    func `3.1.2 an entry reads its four images`() throws {
+        let payload = try FIDO.ConvenienceMetadataService.Payload(
+            decoding: Array(
+                Self.entry(
+                    #"{"friendlyNames":{"en-US":"Key"},"icon":"data:,a","iconDark":"data:,b","providerLogoLight":"data:,c","providerLogoDark":"data:,d"}"#
+                ).utf8
+            )
+        )
+        let details = try #require(payload.details(for: try Self.uuid(Self.key)))
+        #expect(details.icon.light?.value == "data:,a")
+        #expect(details.icon.dark?.value == "data:,b")
+        #expect(details.provider.light?.value == "data:,c")
+        #expect(details.provider.dark?.value == "data:,d")
+    }
+
+    @Test
+    func `3.1.2 a null image is no image`() throws {
+        let payload = try FIDO.ConvenienceMetadataService.Payload(
+            decoding: Array(Self.entry(#"{"friendlyNames":{"en-US":"Key"},"icon":null}"#).utf8)
+        )
+        let details = try #require(payload.details(for: try Self.uuid(Self.key)))
+        #expect(details.icon.light == nil)
+    }
+
+    static let key = "ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4"
+
+    static func entry(_ details: String) -> String {
+        #"{"no":1,""# + key + #"":"# + details + "}"
+    }
+
+    @Test(arguments: [
+        ("[]", FIDO.ConvenienceMetadataService.Error.notAnObject),
+        (#"{"no":"1"}"#, .invalidMember("no", reason: "must be a whole number")),
+        (#"{"no":-1}"#, .invalidMember("no", reason: "must be a whole number")),
+        (#"{"no":1.5}"#, .invalidMember("no", reason: "must be a whole number")),
+        (#"{"no":1,"key":{}}"#, .invalidMember("key", reason: "must be an AAGUID")),
+        (entry("[]"), .invalidMember(key, reason: "must be an object")),
+        (entry("{}"), .missingMember("\(key).friendlyNames")),
+        (entry(#"{"friendlyNames":{"en-US":1}}"#), .invalidMember("\(key).friendlyNames", reason: "must hold strings")),
+        (entry(#"{"friendlyNames":{"e n":"Key"}}"#), .invalidMember("\(key).friendlyNames", reason: "e n is not a language tag")),
+        (entry(#"{"friendlyNames":{"en-US":"Key"},"icon":1}"#), .invalidMember("\(key).icon", reason: "must be a data: URL")),
+        (entry(#"{"friendlyNames":{"en-US":"Key"},"iconDark":"a b"}"#), .invalidMember("\(key).iconDark", reason: "must be a data: URL")),
+    ])
+    func `3.1 a payload of another shape is refused`(text: String, error: FIDO.ConvenienceMetadataService.Error) {
+        #expect(throws: error) { try FIDO.ConvenienceMetadataService.Payload(decoding: Array(text.utf8)) }
+    }
+
+    @Test
+    func `3.1 text that is no JSON is refused with the error of the parser`() {
+        let error = #expect(throws: FIDO.ConvenienceMetadataService.Error.self) {
+            try FIDO.ConvenienceMetadataService.Payload(decoding: Array("{".utf8))
+        }
+        guard case .invalidJSON = error else {
+            Issue.record("expected the error of the parser, got \(String(describing: error))")
+            return
+        }
     }
 }

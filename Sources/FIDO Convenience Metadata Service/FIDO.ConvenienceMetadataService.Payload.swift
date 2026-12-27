@@ -15,12 +15,7 @@ extension FIDO.ConvenienceMetadataService {
 
 extension FIDO.ConvenienceMetadataService.Payload {
     public func details(for aaguid: IETF.RFC.`9562`.UUID) -> FIDO.ConvenienceMetadataService.Details? {
-        Self.isZero(aaguid) ? nil : entries[aaguid]
-    }
-
-    static func isZero(_ aaguid: IETF.RFC.`9562`.UUID) -> Bool {
-        let b = aaguid.bytes
-        return [b.0, b.1, b.2, b.3, b.4, b.5, b.6, b.7, b.8, b.9, b.10, b.11, b.12, b.13, b.14, b.15].allSatisfy { $0 == 0 }
+        aaguid.isNil ? nil : entries[aaguid]
     }
 
     public init(decoding bytes: some Swift::Sequence<UInt8>) throws(FIDO.ConvenienceMetadataService.Error) {
